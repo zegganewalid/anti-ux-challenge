@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulaire Impossible - Accueil</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            animation: introFade 1s;
+        }
+
+        @keyframes introFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .intro-content {
+            text-align: center;
+            color: white;
+            max-width: 600px;
+            padding: 2rem;
+        }
+
+        .intro-title {
+            font-size: 4rem;
+            color: #ff0080;
+            text-shadow: 0 0 20px #ff0080;
+            margin-bottom: 2rem;
+            animation: glowPulse 2s infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { text-shadow: 0 0 20px #ff0080; }
+            50% { text-shadow: 0 0 40px #ff0080, 0 0 60px #ff0080; }
+        }
+
+        .intro-text {
+            font-size: 1.5rem;
+            margin: 2rem 0;
+            line-height: 1.8;
+        }
+
+        .start-btn {
+            padding: 20px 50px;
+            font-size: 1.5rem;
+            background: #ff0080;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 2rem;
+            animation: btnPulse 1s infinite;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        @keyframes btnPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .start-btn:hover {
+            background: #ff0099;
+        }
+    </style>
+</head>
+<body>
+    <div class="intro-screen">
+        <div class="intro-content">
+            <div class="intro-title">🔥 BIENVENUE EN ENFER 🔥</div>
+            <div class="intro-text">
+                Vous vous apprêtez à vivre l'expérience<br>
+                de formulaire la plus frustrante<br>
+                jamais créée.<br><br>
+                <strong>Êtes-vous prêt à souffrir ?</strong>
+            </div>
+            <a href="field1-nom.html" class="start-btn" onclick="initForm()">COMMENCER LE CALVAIRE</a>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        function initForm() {
+            localStorage.clear();
+            localStorage.setItem('startTime', Date.now());
+            // Son bruyant au démarrage
+            playSound(Math.random() * 1500 + 800, 0.6);
+            vibrate([100, 50, 100]);
+        }
+        
+        // Son bruyant au chargement de la page
+        setTimeout(() => {
+            playSound(Math.random() * 2000 + 500, 0.4);
+        }, 500);
+        
+        // Son au hover du bouton
+        document.querySelector('.start-btn').addEventListener('mouseenter', () => {
+            playSound(Math.random() * 1800 + 700, 0.3);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Champ 6 - Question de sécurité</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body>
+    <!-- Stats -->
+    <div class="stats-panel">
+        <div>📝 CHAMP: <span id="currentField">6/9</span></div>
+        <div>⏱️ TEMPS: <span id="timer">0s</span></div>
+        <div>😱 STRESS: <span id="stress">😊</span></div>
+    </div>
+
+    <div class="form-container">
+        <h1>📋 FORMULAIRE IMPOSSIBLE</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">66%</div>
+        </div>
+
+        <div class="field-container">
+            <label id="securityQuestion">❓ Question de sécurité:</label>
+            <input type="text" id="securite" placeholder="Répondez honnêtement...">
+            <button type="button" class="validate-btn" id="validateBtn" >✅ VALIDER</button>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="field5-date.html" class="nav-btn">⬅️ PRÉCÉDENT</a>
+            <button class="nav-btn" onclick="resetForm()">🔄 RECOMMENCER</button>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        updateProgress(6, 9);
+
+        const securityQuestions = [
+            "Quel était le nom de votre première fourmi ?",
+            "En quelle année le vent vous a-t-il parlé pour la première fois ?",
+            "Quelle est la couleur préférée de votre ombre ?",
+            "Quel est le prénom de votre futur arrière-arrière-petit-enfant ?",
+            "Combien de rêves avez-vous oubliés cette semaine ?",
+            "Quel est le nom de votre galaxie préférée ?",
+            "Combien de licornes avez-vous croisées dans votre vie ?",
+            "Quelle est la saveur de votre pensée du matin ?"
+        ];
+
+        // Sélectionner une question aléatoire
+        const question = securityQuestions[Math.floor(Math.random() * securityQuestions.length)];
+        document.getElementById('securityQuestion').textContent = '❓ ' + question;
+
+        // Charger la valeur sauvegardée
+        const savedValue = getData('securite');
+        if (savedValue) {
+            document.getElementById('securite').value = savedValue;
+        }
+
+        // 🔥 BOUTON QUI BOUGE CONSTAMMENT 🔥
+        startButtonChaos('#validateBtn');
+
+        // Sons bruyants sur le champ question
+        const questionInput = document.getElementById('securite');
+        
+        questionInput.addEventListener('input', () => {
+            playSound(Math.random() * 2200 + 400, 0.25);
+        });
+        
+        questionInput.addEventListener('focus', () => {
+            playSound(1800, 0.4);
+            vibrate([45]);
+        });
+        
+        questionInput.addEventListener('blur', () => {
+            playSound(900, 0.3);
+        });
+
+        // Validation
+        function validateField() {
+            const value = document.getElementById('securite').value.trim();
+            
+            if (value.length >= 3) {
+                stopButtonChaos();
+                saveData('securite', value);
+                playSound(800, 0.3);
+                vibrate([100, 50, 100]);
+                window.location.href = 'field7-adresse.html';
+            } else {
+                alert('❌ Veuillez répondre à la question !');
+                playSound(200, 0.5);
+                vibrate([200, 100, 200]);
+            }
+        }
+
+        // Attacher le comportement frustrant au bouton
+        attachFrustratingButton('validateBtn', validateField);
+
+        // Validation avec Enter
+        document.getElementById('securite').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                validateField();
+            }
+        });
+    </script>
+</body>
+</html>

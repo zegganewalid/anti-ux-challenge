@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VICTOIRE !</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .victory-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #00ff00, #00ffff, #0000ff);
+            background-size: 400% 400%;
+            animation: psychedelic 5s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .victory-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            border: 10px solid #ffd700;
+            text-align: center;
+            max-width: 700px;
+            box-shadow: 0 0 100px rgba(255, 215, 0, 0.8);
+            animation: appear 1s;
+        }
+
+        @keyframes appear {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .victory-title {
+            font-size: 3rem;
+            color: #ffd700;
+            margin-bottom: 2rem;
+            animation: glow 2s infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px #ffd700; }
+            50% { text-shadow: 0 0 40px #ffd700, 0 0 60px #ffd700; }
+        }
+
+        .victory-text {
+            font-size: 1.5rem;
+            margin: 2rem 0;
+            color: #333;
+        }
+
+        .data-summary {
+            background: #f0f0f0;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .data-summary p {
+            margin: 10px 0;
+            word-break: break-all;
+        }
+
+        .data-summary strong {
+            color: #0080ff;
+        }
+
+        .stats {
+            font-size: 1.2rem;
+            color: #666;
+            margin: 2rem 0;
+        }
+
+        .quote {
+            font-style: italic;
+            margin-top: 2rem;
+            color: #666;
+            border-top: 2px solid #ddd;
+            padding-top: 2rem;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            z-index: 10001;
+            pointer-events: none;
+        }
+
+        .restart-btn {
+            padding: 20px 40px;
+            font-size: 1.3rem;
+            background: #ff0080;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 2rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .restart-btn:hover {
+            background: #ff0099;
+            transform: scale(1.05);
+        }
+
+        /* 🔥 SCROLL INFINI 🔥 */
+        .infinite-scroll {
+            padding: 3rem;
+            background: white;
+            border-radius: 20px;
+            border: 10px solid #ffd700;
+            text-align: center;
+            max-width: 700px;
+            box-shadow: 0 0 100px rgba(255, 215, 0, 0.8);
+            margin: 0 auto;
+            margin-bottom: 100px;
+        }
+
+        .scroll-spacer {
+            height: 5000px; /* 5000px de scroll ! */
+            background: linear-gradient(to bottom, 
+                transparent 0%, 
+                rgba(255, 215, 0, 0.1) 50%, 
+                transparent 100%
+            );
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            padding: 50px;
+        }
+
+        .scroll-message {
+            font-size: 2rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            background: rgba(255, 0, 128, 0.7);
+            border-radius: 10px;
+            margin: 50px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- 🔥 SCROLL INFINI AVANT LE BOUTON 🔥 -->
+    <div style="min-height: 100vh; background: linear-gradient(45deg, #00ff00, #00ffff, #0000ff); background-size: 400% 400%; animation: psychedelic 5s ease infinite;">
+        
+        <div class="infinite-scroll" style="padding-top: 50px;">
+            <div class="victory-title">🎉 VICTOIRE IMPOSSIBLE ! 🎉</div>
+            
+            <div class="victory-text">
+                Vous avez <strong>VRAIMENT</strong> réussi ce formulaire de l'enfer !<br>
+                Vous êtes officiellement un·e héros/héroïne de la patience et de la persévérance.
+            </div>
+
+            <div class="data-summary" id="dataSummary">
+                <p><strong>📝 Nom:</strong> <span id="nom">-</span></p>
+                <p><strong>📧 Email:</strong> <span id="email">-</span></p>
+                <p><strong>📞 Téléphone:</strong> <span id="telephone">-</span></p>
+                <p><strong>🔐 Mot de passe:</strong> <span id="motdepasse">-</span></p>
+                <p><strong>🎂 Date de naissance:</strong> <span id="dateNaissance">-</span></p>
+                <p><strong>🏠 Adresse:</strong> <span id="adresse">-</span></p>
+                <p><strong>❓ Réponse:</strong> <span id="securite">-</span></p>
+                <p><strong>✅ CGU acceptées:</strong> Oui</p>
+                <p><strong>✅ Checkbox trouvée:</strong> Oui</p>
+            </div>
+
+            <div class="stats">
+                ⏱️ Temps total: <strong id="totalTime">-</strong><br>
+                😱 Niveau de stress final: <strong>💀</strong>
+            </div>
+
+            <div class="quote">
+                <p>"L'ergonomie est morte.<br>Vous l'avez tuée."</p>
+                <p><em>— Friedrich Nietzsche (probablement)</em></p>
+            </div>
+
+            <div style="font-size: 2rem; color: #ff0080; margin: 3rem 0; font-weight: bold;">
+                ⬇️ SCROLLEZ POUR CONTINUER ⬇️
+            </div>
+        </div>
+
+        <!-- ZONE DE SCROLL INFINI -->
+        <div class="scroll-spacer">
+            <div class="scroll-message">⬇️ Continue de scroller... ⬇️</div>
+            <div class="scroll-message">🙄 Vraiment ? Encore ?</div>
+            <div class="scroll-message">😤 Vous n'allez quand même pas abandonner maintenant...</div>
+            <div class="scroll-message">💀 Il reste BEAUCOUP de chemin...</div>
+            <div class="scroll-message">🤯 Pourquoi tu continues ?</div>
+            <div class="scroll-message">😱 T'es masochiste ou quoi ?</div>
+            <div class="scroll-message">🔥 Allez courage, plus que 90%...</div>
+            <div class="scroll-message">⚡ Bon ok, plus que 80%...</div>
+            <div class="scroll-message">💪 Continue brave guerrier·ère !</div>
+            <div class="scroll-message">🎯 Plus que 60%... peut-être...</div>
+            <div class="scroll-message">🌟 T'es vraiment déterminé·e !</div>
+            <div class="scroll-message">🚀 Plus que quelques kilomètres...</div>
+            <div class="scroll-message">🎪 Bienvenue au cirque du scroll !</div>
+            <div class="scroll-message">🎭 Cette comédie va bientôt finir...</div>
+            <div class="scroll-message">🏆 LE BOUTON EST PROCHE !</div>
+        </div>
+
+        <!-- BOUTON FINAL -->
+        <div class="infinite-scroll">
+            <div style="font-size: 3rem; margin-bottom: 2rem;">🎊 VOUS L'AVEZ FAIT ! 🎊</div>
+            <div style="font-size: 1.5rem; margin-bottom: 2rem;">
+                Vous avez survécu au scroll infini !<br>
+                Maintenant vous pouvez recommencer... si vous osez.
+            </div>
+            <a href="index.html" class="restart-btn" onclick="localStorage.clear()">
+                🔄 RECOMMENCER LE CALVAIRE
+            </a>
+        </div>
+
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        // Charger toutes les données
+        const formData = JSON.parse(localStorage.getItem('formData') || '{}');
+        
+        document.getElementById('nom').textContent = formData.nom || '-';
+        document.getElementById('email').textContent = formData.email || '-';
+        document.getElementById('telephone').textContent = formData.telephone || '-';
+        document.getElementById('motdepasse').textContent = formData.motdepasse || '-';
+        document.getElementById('dateNaissance').textContent = formData.dateNaissance || '-';
+        document.getElementById('adresse').textContent = formData.adresse || '-';
+        document.getElementById('securite').textContent = formData.securite || '-';
+
+        // Calculer le temps total
+        const startTime = parseInt(localStorage.getItem('startTime') || Date.now());
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+        document.getElementById('totalTime').textContent = `${minutes}m ${seconds}s`;
+
+        // Confettis
+        function createConfetti() {
+            for (let i = 0; i < 200; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.background = ['#ff0080', '#00ff00', '#0080ff', '#ffff00'][Math.floor(Math.random() * 4)];
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.top = '-10px';
+                    document.body.appendChild(confetti);
+
+                    let pos = -10;
+                    const interval = setInterval(() => {
+                        pos += 5;
+                        confetti.style.top = pos + 'px';
+                        if (pos > window.innerHeight) {
+                            clearInterval(interval);
+                            confetti.remove();
+                        }
+                    }, 20);
+                }, i * 20);
+            }
+        }
+
+        createConfetti();
+
+        // Sons de victoire BRUYANTS
+        setTimeout(() => playSound(Math.random() * 500 + 800, 0.3), 100);
+        setTimeout(() => playSound(Math.random() * 600 + 900, 0.3), 300);
+        setTimeout(() => playSound(Math.random() * 700 + 1000, 0.3), 500);
+        setTimeout(() => playSound(Math.random() * 1000 + 1200, 0.5), 700);
+        
+        // Sons pendant le scroll
+        let lastScrollSound = 0;
+        window.addEventListener('scroll', () => {
+            const now = Date.now();
+            if (now - lastScrollSound > 500) { // Son tous les 500ms max
+                if (Math.random() > 0.7) { // 30% de chance
+                    playSound(Math.random() * 2000 + 500, 0.2);
+                }
+                lastScrollSound = now;
+            }
+        });
+    </script>
+</body>
+</html>

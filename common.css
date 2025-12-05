@@ -1,0 +1,217 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Comic Sans MS', 'Papyrus', cursive;
+    background: linear-gradient(45deg, #ff0080, #0080ff, #80ff00, #ff8000);
+    background-size: 400% 400%;
+    animation: psychedelic 15s ease infinite;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+@keyframes psychedelic {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.form-container {
+    max-width: 700px;
+    margin: 50px auto;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 3rem;
+    border-radius: 20px;
+    border: 5px dashed #ff00ff;
+    box-shadow: 0 0 50px rgba(255, 0, 255, 0.8);
+}
+
+h1 {
+    color: #ff0080;
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    text-shadow: 3px 3px #00ffff;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 30px;
+    background: #ddd;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00ff00, #00ffff);
+    transition: width 0.5s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    font-weight: bold;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.8rem;
+    color: #0080ff;
+    font-size: 1.3rem;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 15px;
+    border: 4px solid #000;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    font-family: 'Comic Sans MS';
+    background: linear-gradient(45deg, #ffff00, #ff00ff);
+}
+
+.validate-btn {
+    padding: 20px 40px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    background: linear-gradient(45deg, #00ff00, #00ffff);
+    border: 5px outset #000;
+    border-radius: 15px;
+    cursor: pointer;
+    color: #000;
+    position: absolute;
+    transition: all 0.3s;
+    z-index: 100;
+}
+
+.nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+    gap: 1rem;
+}
+
+.nav-btn {
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    background: linear-gradient(45deg, #ff0080, #8000ff);
+    border: 3px solid #000;
+    border-radius: 10px;
+    cursor: pointer;
+    color: white;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.nav-btn:hover {
+    transform: scale(1.05);
+}
+
+.stats-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.9);
+    color: #0f0;
+    padding: 15px;
+    border: 2px solid #0f0;
+    border-radius: 10px;
+    font-family: 'Courier New', monospace;
+    z-index: 9500;
+}
+
+/* Animations */
+@keyframes fieldAppear {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.field-container {
+    animation: fieldAppear 0.5s;
+}
+
+@media (max-width: 768px) {
+    .form-container {
+        margin: 20px;
+        padding: 1.5rem;
+    }
+}
+
+/* === NOUVELLES ANIMATIONS ÉNERVANTES === */
+
+/* Rotation 180° du formulaire */
+.form-flipped {
+    transform: rotate(180deg);
+    transition: transform 0.8s ease-in-out;
+}
+
+/* Messages d'erreur flottants */
+.error-popup {
+    position: fixed;
+    padding: 20px;
+    background: #ff0000;
+    color: white;
+    border: 3px solid #000;
+    border-radius: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    z-index: 10000;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+    animation: errorShake 0.3s infinite;
+}
+
+@keyframes errorShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* Emojis flottants énervants */
+.floating-emoji {
+    position: fixed;
+    font-size: 3rem;
+    z-index: 9999;
+    pointer-events: none;
+    animation: floatUp 3s ease-out forwards;
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-300px) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* Glitch effect pour texte */
+.glitch-text {
+    animation: glitchAnim 0.3s infinite;
+}
+
+@keyframes glitchAnim {
+    0% {
+        transform: translateX(0);
+        text-shadow: 2px 2px #ff0000, -2px -2px #00ffff;
+    }
+    33% {
+        transform: translateX(-2px);
+        text-shadow: -2px 2px #ff0000, 2px -2px #00ffff;
+    }
+    66% {
+        transform: translateX(2px);
+        text-shadow: 2px -2px #ff0000, -2px 2px #00ffff;
+    }
+    100% {
+        transform: translateX(0);
+        text-shadow: 2px 2px #ff0000, -2px -2px #00ffff;
+    }
+}

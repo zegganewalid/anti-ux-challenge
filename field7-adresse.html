@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Champ 7 - Adresse</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body>
+    <!-- Stats -->
+    <div class="stats-panel">
+        <div>📝 CHAMP: <span id="currentField">7/9</span></div>
+        <div>⏱️ TEMPS: <span id="timer">0s</span></div>
+        <div>😱 STRESS: <span id="stress">😊</span></div>
+    </div>
+
+    <div class="form-container">
+        <h1>📋 FORMULAIRE IMPOSSIBLE</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">77%</div>
+        </div>
+
+        <div class="field-container">
+            <label>🏠 Adresse:</label>
+            <textarea id="adresse" rows="4" placeholder="Votre adresse complète..."></textarea>
+            <small style="color: #666; display: block; margin-top: 10px;">
+                ⚠️ Attention : le formulaire peut ajouter des éléments "utiles" à votre adresse...
+            </small>
+            <button type="button" class="validate-btn" id="validateBtn" >✅ VALIDER</button>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="field6-question.html" class="nav-btn">⬅️ PRÉCÉDENT</a>
+            <button class="nav-btn" onclick="resetForm()">🔄 RECOMMENCER</button>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        updateProgress(7, 9);
+
+        const additions = [
+            ', Planète Mars',
+            ', Jupiter',
+            ', Saturne',
+            ', Galaxie Andromède',
+            ', Dimension X',
+            ', Univers Parallèle 42',
+            ', Voie Lactée',
+            ', Secteur Gamma',
+            ', Zone 51',
+            ', Atlantide'
+        ];
+
+        // Charger la valeur sauvegardée
+        const savedValue = getData('adresse');
+        if (savedValue) {
+            document.getElementById('adresse').value = savedValue;
+        }
+
+        // Ajouter des éléments aléatoires pendant la saisie
+        const adresseField = document.getElementById('adresse');
+        let lastLength = adresseField.value.length;
+
+        adresseField.addEventListener('input', () => {
+            const currentLength = adresseField.value.length;
+            
+            // Son bruyant à chaque saisie
+            playSound(Math.random() * 1900 + 500, 0.3);
+            
+            // Seulement si l'utilisateur ajoute du texte (pas supprime)
+            if (currentLength > lastLength && Math.random() > 0.85) {
+                const addition = additions[Math.floor(Math.random() * additions.length)];
+                adresseField.value += addition;
+                playSound(Math.random() * 2500 + 300, 0.4);
+                
+                // Scroll jusqu'à la fin
+                adresseField.scrollTop = adresseField.scrollHeight;
+            }
+            
+            lastLength = adresseField.value.length;
+        });
+
+        adresseField.addEventListener('focus', () => {
+            playSound(2100, 0.4);
+            vibrate([50]);
+        });
+
+        adresseField.addEventListener('blur', () => {
+            playSound(1100, 0.3);
+        });
+
+        // 🔥 BOUTON QUI BOUGE CONSTAMMENT 🔥
+        startButtonChaos('#validateBtn');
+
+        // Validation
+        function validateField() {
+            const value = document.getElementById('adresse').value.trim();
+            
+            if (value.length >= 5) {
+                stopButtonChaos();
+                saveData('adresse', value);
+                playSound(800, 0.3);
+                vibrate([100, 50, 100]);
+                window.location.href = 'field8-cgu.html';
+            } else {
+                alert('❌ L\'adresse doit faire au moins 5 caractères !');
+                playSound(200, 0.5);
+                vibrate([200, 100, 200]);
+            }
+        }
+
+        // Attacher le comportement frustrant au bouton
+        attachFrustratingButton('validateBtn', validateField);
+    </script>
+</body>
+</html>

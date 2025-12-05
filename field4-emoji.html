@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Champ 4 - Mot de passe Emoji</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .emoji-picker {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            border: 5px solid #ff0080;
+            z-index: 9999;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .emoji-item {
+            font-size: 2.5rem;
+            padding: 10px;
+            cursor: pointer;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .emoji-item:hover {
+            transform: scale(1.2) rotate(10deg);
+            background: #ffff00;
+        }
+
+        .emoji-item.selected {
+            background: #00ff00;
+            border-color: #008800;
+        }
+
+        .emoji-item.moving {
+            animation: emojiEscape 0.5s;
+        }
+
+        @keyframes emojiEscape {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-30px) rotate(-20deg); }
+            75% { transform: translateX(30px) rotate(20deg); }
+            100% { transform: translateX(0); }
+        }
+
+        .picker-btn {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: #00ffff;
+            border: 3px solid #000;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Stats -->
+    <div class="stats-panel">
+        <div>📝 CHAMP: <span id="currentField">4/9</span></div>
+        <div>⏱️ TEMPS: <span id="timer">0s</span></div>
+        <div>😱 STRESS: <span id="stress">😊</span></div>
+    </div>
+
+    <div class="form-container">
+        <h1>📋 FORMULAIRE IMPOSSIBLE</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">44%</div>
+        </div>
+
+        <div class="field-container">
+            <label>🔐 Mot de passe (10 emojis différents):</label>
+            <input type="text" id="motdepasse" readonly placeholder="Cliquez pour choisir les emojis">
+            <button type="button" class="picker-btn" onclick="openEmojiPicker()">
+                😀 OUVRIR LE SÉLECTEUR D'EMOJIS
+            </button>
+            <small style="color: #666;">Emojis sélectionnés: <span id="emojiCount">0</span>/10</small>
+            <button type="button" class="validate-btn" id="validateBtn" >✅ VALIDER</button>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="field3-telephone.html" class="nav-btn">⬅️ PRÉCÉDENT</a>
+            <button class="nav-btn" onclick="resetForm()">🔄 RECOMMENCER</button>
+        </div>
+    </div>
+
+    <!-- Emoji Picker -->
+    <div class="emoji-picker" id="emojiPicker">
+        <h2 style="color: #ff0080; text-align: center;">Sélectionnez 10 emojis différents</h2>
+        <div style="text-align: center; margin: 10px 0;">
+            <strong>Sélectionnés: <span id="emojiPickerCount">0</span>/10</strong>
+        </div>
+        <div class="emoji-grid" id="emojiGrid"></div>
+        <button onclick="closeEmojiPicker()" class="picker-btn" style="background: #00ff00;">
+            ✅ TERMINER
+        </button>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        updateProgress(4, 9);
+
+        let selectedEmojis = [];
+
+        const allEmojis = [
+            '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃',
+            '😉','😊','😇','🥰','😍','🤩','😘','😗','😚','😙',
+            '😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔',
+            '🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥',
+            '😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮'
+        ];
+
+        // Charger la valeur sauvegardée
+        const savedValue = getData('motdepasse');
+        if (savedValue) {
+            selectedEmojis = savedValue.split('');
+            document.getElementById('motdepasse').value = savedValue;
+            document.getElementById('emojiCount').textContent = selectedEmojis.length;
+        }
+
+        // Bouton qui bouge
+        function moveButton() {
+            const btn = document.getElementById('validateBtn');
+            const container = document.querySelector('.field-container');
+            const maxX = container.offsetWidth - btn.offsetWidth - 20;
+            const maxY = container.offsetHeight + 250;
+
+            const x = Math.random() * maxX;
+            const y = Math.random() * maxY + 100;
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        // 🔥 BOUTON QUI BOUGE CONSTAMMENT 🔥
+        startButtonChaos('#validateBtn');
+
+        // Ouvrir le picker
+        function openEmojiPicker() {
+            document.getElementById('emojiPicker').style.display = 'block';
+            const grid = document.getElementById('emojiGrid');
+            grid.innerHTML = '';
+
+            allEmojis.forEach(emoji => {
+                const div = document.createElement('div');
+                div.className = 'emoji-item';
+                if (selectedEmojis.includes(emoji)) {
+                    div.classList.add('selected');
+                }
+                div.textContent = emoji;
+                div.onclick = () => selectEmoji(emoji, div);
+                grid.appendChild(div);
+            });
+
+            playSound(Math.random() * 1000 + 1000, 0.4);
+            vibrate([50, 30, 50]);
+        }
+
+        // Sélectionner un emoji
+        function selectEmoji(emoji, element) {
+            // Son bruyant à chaque clic d'emoji
+            playSound(Math.random() * 2500 + 500, 0.3);
+            vibrate([20]);
+            
+            // L'emoji bouge aléatoirement
+            if (Math.random() > 0.3) {
+                element.classList.add('moving');
+                setTimeout(() => element.classList.remove('moving'), 500);
+                playSound(300, 0.2);
+                return;
+            }
+
+            if (selectedEmojis.includes(emoji)) {
+                selectedEmojis = selectedEmojis.filter(e => e !== emoji);
+                element.classList.remove('selected');
+                playSound(400, 0.2);
+            } else if (selectedEmojis.length < 10) {
+                selectedEmojis.push(emoji);
+                element.classList.add('selected');
+                playSound(Math.random() * 1200 + 800, 0.25);
+            } else {
+                alert('⚠️ Vous ne pouvez sélectionner que 10 emojis !');
+                playSound(150, 0.5);
+                return;
+            }
+
+            document.getElementById('emojiPickerCount').textContent = selectedEmojis.length;
+            document.getElementById('emojiCount').textContent = selectedEmojis.length;
+            document.getElementById('motdepasse').value = selectedEmojis.join('');
+        }
+
+        // Fermer le picker
+        function closeEmojiPicker() {
+            document.getElementById('emojiPicker').style.display = 'none';
+            playSound(Math.random() * 800 + 600, 0.3);
+            vibrate([40]);
+        }
+
+        // Validation
+        function validateField() {
+            if (selectedEmojis.length >= 10) {
+                stopButtonChaos();
+                saveData('motdepasse', selectedEmojis.join(''));
+                playSound(800, 0.3);
+                vibrate([100, 50, 100]);
+                window.location.href = 'field5-date.html';
+            } else {
+                alert('❌ Vous devez sélectionner 10 emojis différents !');
+                playSound(200, 0.5);
+                vibrate([200, 100, 200]);
+            }
+        }
+
+        // Attacher le comportement frustrant au bouton
+        attachFrustratingButton('validateBtn', validateField);
+    </script>
+</body>
+</html>

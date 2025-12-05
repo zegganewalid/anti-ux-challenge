@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Champ 9 - Checkbox invisible</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .checkbox-flash {
+            position: fixed;
+            padding: 20px;
+            background: yellow;
+            border: 5px solid red;
+            border-radius: 10px;
+            z-index: 9000;
+            animation: checkboxBlink 1s;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+        }
+
+        @keyframes checkboxBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .checkbox-flash label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #000;
+            margin: 0;
+        }
+
+        .instructions {
+            background: #f0f0f0;
+            padding: 20px;
+            border: 3px solid #0080ff;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .status.waiting {
+            background: #ffcccc;
+            color: #cc0000;
+        }
+
+        .status.found {
+            background: #ccffcc;
+            color: #00cc00;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Stats -->
+    <div class="stats-panel">
+        <div>📝 CHAMP: <span id="currentField">9/9</span></div>
+        <div>⏱️ TEMPS: <span id="timer">0s</span></div>
+        <div>😱 STRESS: <span id="stress">😊</span></div>
+    </div>
+
+    <div class="form-container">
+        <h1>📋 FORMULAIRE IMPOSSIBLE</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">99%</div>
+        </div>
+
+        <div class="field-container">
+            <label>🔍 Trouvez la checkbox invisible:</label>
+            
+            <div class="instructions">
+                <p style="font-size: 1.3rem; margin-bottom: 15px;">
+                    🎯 <strong>DÉFI FINAL</strong> 🎯
+                </p>
+                <p style="color: #666;">
+                    Une checkbox va apparaître quelque part sur l'écran pendant 1 seconde.<br>
+                    Vous devez la trouver et la cocher avant qu'elle ne disparaisse !<br>
+                    <strong>Restez vigilant...</strong>
+                </p>
+            </div>
+
+            <div class="status waiting" id="status">
+                ⏳ EN ATTENTE - La checkbox va apparaître dans quelques secondes...
+            </div>
+
+            <button type="button" class="validate-btn" id="validateBtn" >✅ VALIDER</button>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="field8-cgu.html" class="nav-btn">⬅️ PRÉCÉDENT</a>
+            <button class="nav-btn" onclick="resetForm()">🔄 RECOMMENCER</button>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        updateProgress(9, 9);
+
+        let invisibleCheckboxFound = false;
+        let flashInterval;
+
+        // Charger l'état sauvegardé
+        const savedValue = getData('invisible');
+        if (savedValue) {
+            invisibleCheckboxFound = true;
+            document.getElementById('status').className = 'status found';
+            document.getElementById('status').textContent = '✅ CHECKBOX TROUVÉE ! Vous pouvez valider.';
+        } else {
+            // Lancer les apparitions de checkbox
+            startFlashing();
+        }
+
+        // Fonction pour faire apparaître la checkbox
+        function flashCheckbox() {
+            if (invisibleCheckboxFound) return;
+
+            const x = Math.random() * (window.innerWidth - 300);
+            const y = Math.random() * (window.innerHeight - 100);
+
+            const div = document.createElement('div');
+            div.className = 'checkbox-flash';
+            div.style.left = x + 'px';
+            div.style.top = y + 'px';
+            div.innerHTML = '<label><input type="checkbox" id="tempCheckbox"> ⚡ CLIQUEZ VITE ! ⚡</label>';
+            document.body.appendChild(div);
+
+            playSound(Math.random() * 2500 + 700, 0.5);
+            vibrate([100, 50, 100]);
+
+            const checkbox = div.querySelector('input');
+            checkbox.onchange = () => {
+                if (checkbox.checked) {
+                    invisibleCheckboxFound = true;
+                    div.remove();
+                    playSound(Math.random() * 1800 + 1200, 0.6);
+                    vibrate([200, 100, 200, 100, 200]);
+                    
+                    document.getElementById('status').className = 'status found';
+                    document.getElementById('status').textContent = '✅ CHECKBOX TROUVÉE ! Vous pouvez valider.';
+                    
+                    clearInterval(flashInterval);
+                    
+                    alert('🎉 Félicitations ! Vous avez trouvé la checkbox !');
+                }
+            };
+
+            // Disparaît après 1 seconde
+            setTimeout(() => {
+                if (div.parentElement) {
+                    div.remove();
+                }
+            }, 1000);
+        }
+
+        // Démarrer les apparitions
+        function startFlashing() {
+            // Première apparition après 3 secondes
+            setTimeout(flashCheckbox, 3000);
+            
+            // Ensuite toutes les 4 secondes
+            flashInterval = setInterval(() => {
+                if (!invisibleCheckboxFound) {
+                    flashCheckbox();
+                }
+            }, 4000);
+        }
+
+        // 🔥 BOUTON QUI BOUGE CONSTAMMENT 🔥
+        startButtonChaos('#validateBtn');
+
+        // Validation
+        function validateField() {
+            if (invisibleCheckboxFound) {
+                stopButtonChaos();
+                saveData('invisible', true);
+                playSound(800, 0.3);
+                vibrate([100, 50, 100]);
+                window.location.href = 'victory.html';
+            } else {
+                alert('❌ Vous devez trouver la checkbox invisible !');
+                playSound(200, 0.5);
+                vibrate([200, 100, 200]);
+            }
+        }
+
+        // Attacher le comportement frustrant au bouton
+        attachFrustratingButton('validateBtn', validateField);
+    </script>
+</body>
+</html>

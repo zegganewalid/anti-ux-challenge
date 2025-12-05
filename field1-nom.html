@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Champ 1 - Nom</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body>
+    <!-- Stats -->
+    <div class="stats-panel">
+        <div>📝 CHAMP: <span id="currentField">1/9</span></div>
+        <div>⏱️ TEMPS: <span id="timer">0s</span></div>
+        <div>😱 STRESS: <span id="stress">😊</span></div>
+    </div>
+
+    <div class="form-container">
+        <h1>📋 FORMULAIRE IMPOSSIBLE</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">11%</div>
+        </div>
+
+        <div class="field-container">
+            <label>👤 Nom Complet:</label>
+            <input type="text" id="nom" placeholder="Écrivez votre nom...">
+            <div id="waitMessage" style="color: #ff0080; font-weight: bold; margin-top: 10px; display: none; font-size: 1.1rem;">
+                ⚠️ Vous tapez trop vite ! Ralentissez un peu... (<span id="countdown">2</span>s)
+            </div>
+            <button type="button" class="validate-btn" id="validateBtn">✅ VALIDER</button>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="resetForm()">🔄 RECOMMENCER</button>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        updateProgress(1, 9);
+
+        // Charger la valeur sauvegardée
+        const savedValue = getData('nom');
+        if (savedValue) {
+            document.getElementById('nom').value = savedValue;
+        }
+
+        // 🔥 BLOCAGE VRAI DE 3 SECONDES ENTRE CHAQUE LETTRE 🔥
+        let lastKeyTime = 0;
+        let pendingKey = null;
+        const DELAY_MS = 3000; // 3 secondes VRAIES
+        const input = document.getElementById('nom');
+        const waitMessage = document.getElementById('waitMessage');
+        const countdownSpan = document.getElementById('countdown');
+        let countdownInterval = null;
+
+        input.addEventListener('keydown', (e) => {
+            // Autoriser les touches spéciales (Backspace, Delete, Arrow, etc.)
+            const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'Enter'];
+            if (allowedKeys.includes(e.key)) {
+                return; // Laisser passer
+            }
+
+            const now = Date.now();
+            const timeSinceLastKey = now - lastKeyTime;
+
+            // BLOQUER vraiment si pas assez de temps écoulé
+            if (timeSinceLastKey < DELAY_MS && lastKeyTime !== 0) {
+                e.preventDefault(); // BLOQUER la touche
+                
+                // Afficher le message avec compte à rebours
+                waitMessage.style.display = 'block';
+                const remainingSeconds = Math.ceil((DELAY_MS - timeSinceLastKey) / 1000);
+                countdownSpan.textContent = remainingSeconds;
+                
+                // Son et vibration
+                playAnnoyingSound();
+                vibrate([50]);
+                
+                // Mettre à jour le compte à rebours toutes les 100ms
+                if (countdownInterval) clearInterval(countdownInterval);
+                countdownInterval = setInterval(() => {
+                    const newRemaining = Math.ceil((DELAY_MS - (Date.now() - lastKeyTime)) / 1000);
+                    if (newRemaining <= 0) {
+                        clearInterval(countdownInterval);
+                        waitMessage.style.display = 'none';
+                    } else {
+                        countdownSpan.textContent = newRemaining;
+                    }
+                }, 100);
+                
+                return; // NE PAS autoriser la frappe
+            }
+
+            // Autoriser la frappe après le délai
+            lastKeyTime = now;
+            waitMessage.style.display = 'none';
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            // SON BRUYANT à chaque touche autorisée !
+            playSound(Math.random() * 2000 + 500, 0.3);
+        });
+
+        // Son au focus du champ
+        input.addEventListener('focus', () => {
+            playSound(1500, 0.4);
+            vibrate([30]);
+        });
+
+        // Son au blur
+        input.addEventListener('blur', () => {
+            playSound(800, 0.3);
+        });
+
+        // 🔥 ROTATION 180° PENDANT LA SAISIE (minimum 2 fois) 🔥
+        enableRandomFlipOnInput('#nom');
+
+        // Bouton qui bouge CONSTAMMENT
+        startButtonChaos('#validateBtn');
+
+        // Validation
+        function validateField() {
+            const value = document.getElementById('nom').value.trim();
+            
+            if (value.length >= 3) {
+                stopButtonChaos(); // Arrêter le chaos avant de naviguer
+                saveData('nom', value);
+                playSound(800, 0.3);
+                vibrate([100, 50, 100]);
+                window.location.href = 'field2-email.html';
+            } else {
+                alert('❌ Le nom doit faire au moins 3 caractères !');
+                playSound(200, 0.5);
+                vibrate([200, 100, 200]);
+            }
+        }
+
+        // Attacher le comportement frustrant au bouton
+        attachFrustratingButton('validateBtn', validateField);
+
+        // Validation avec Enter
+        document.getElementById('nom').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                validateField();
+            }
+        });
+    </script>
+</body>
+</html>

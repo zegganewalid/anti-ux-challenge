@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Champ 8 - Conditions Générales</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .cgu-container {
+            height: 200px;
+            overflow-y: scroll;
+            border: 3px solid #000;
+            padding: 15px;
+            background: white;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .checkbox-container {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f0f0f0;
+            border: 2px solid #000;
+            border-radius: 10px;
+        }
+
+        .checkbox-container label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-container input[type="checkbox"]:disabled {
+            cursor: not-allowed;
+        }
+
+        .scroll-indicator {
+            text-align: center;
+            color: #ff0080;
+            font-weight: bold;
+            margin: 10px 0;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Stats -->
+    <div class="stats-panel">
+        <div>📝 CHAMP: <span id="currentField">8/9</span></div>
+        <div>⏱️ TEMPS: <span id="timer">0s</span></div>
+        <div>😱 STRESS: <span id="stress">😊</span></div>
+    </div>
+
+    <div class="form-container">
+        <h1>📋 FORMULAIRE IMPOSSIBLE</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">88%</div>
+        </div>
+
+        <div class="field-container">
+            <label>📜 Conditions Générales d'Utilisation:</label>
+            <p style="color: #666; margin-bottom: 10px;">
+                Vous devez lire ET scroller jusqu'en bas pour activer la checkbox
+            </p>
+            
+            <div class="scroll-indicator" id="scrollIndicator">
+                ⬇️ SCROLLEZ EN BAS ⬇️
+            </div>
+
+            <div class="cgu-container" id="cguContainer"></div>
+
+            <div class="checkbox-container">
+                <label>
+                    <input type="checkbox" id="cguCheckbox" disabled>
+                    <span>J'ai lu et j'accepte les Conditions Générales d'Utilisation (scrollez jusqu'en bas d'abord)</span>
+                </label>
+            </div>
+
+            <button type="button" class="validate-btn" id="validateBtn" >✅ VALIDER</button>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="field7-adresse.html" class="nav-btn">⬅️ PRÉCÉDENT</a>
+            <button class="nav-btn" onclick="resetForm()">🔄 RECOMMENCER</button>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        updateProgress(8, 9);
+
+        const container = document.getElementById('cguContainer');
+        const checkbox = document.getElementById('cguCheckbox');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+
+        const phrases = [
+            "Article {n}: L'utilisateur reconnaît et accepte que toutes les données fournies sont exactes et véridiques.",
+            "Article {n}: En cas de litige, la juridiction compétente sera celle du lieu du siège social de la société.",
+            "Article {n}: Les données personnelles collectées seront conservées pendant une durée de 99 ans.",
+            "Article {n}: L'utilisateur s'engage à ne pas utiliser le service à des fins illégales ou contraires aux bonnes mœurs.",
+            "Article {n}: La société se réserve le droit de modifier ces conditions à tout moment sans préavis.",
+            "Article {n}: L'utilisateur garantit disposer de tous les droits nécessaires sur le contenu qu'il soumet.",
+            "Article {n}: Toute utilisation frauduleuse du service pourra entraîner des poursuites judiciaires.",
+            "Article {n}: Les présentes conditions sont régies par le droit français et le droit intergalactique.",
+            "Article {n}: L'utilisateur reconnaît avoir pris connaissance de la politique de confidentialité.",
+            "Article {n}: En acceptant ces conditions, l'utilisateur renonce à tout recours collectif."
+        ];
+
+        let articleNumber = 1;
+        let scrolledEnough = false;
+
+        // Générer les CGU initiales
+        function generateCGU() {
+            const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+            container.innerHTML += phrase.replace('{n}', articleNumber) + '<br><br>';
+            articleNumber++;
+        }
+
+        // Générer 50 articles au départ
+        for (let i = 0; i < 50; i++) {
+            generateCGU();
+        }
+
+        // Détecter le scroll
+        container.addEventListener('scroll', () => {
+            const scrollTop = container.scrollTop;
+            const scrollHeight = container.scrollHeight;
+            const clientHeight = container.clientHeight;
+            const scrollPosition = scrollTop + clientHeight;
+
+            // Son bruyant pendant le scroll
+            if (Math.random() > 0.95) {
+                playSound(Math.random() * 3000 + 200, 0.2);
+            }
+
+            // Ajouter plus de contenu quand on approche de la fin
+            if (scrollPosition >= scrollHeight - 100) {
+                for (let i = 0; i < 3; i++) {
+                    generateCGU();
+                }
+                // Son quand nouveau contenu ajouté
+                playSound(Math.random() * 1500 + 800, 0.3);
+            }
+
+            // Activer la checkbox après avoir scrollé suffisamment (BEAUCOUP plus loin)
+            if (scrollTop > 5000 && !scrolledEnough) {
+                scrolledEnough = true;
+                checkbox.disabled = false;
+                scrollIndicator.style.display = 'none';
+                // 🔥 ACTIVATION SILENCIEUSE - Pas de son, pas d'alert 🔥
+            }
+        });
+
+        // Charger l'état sauvegardé
+        const savedValue = getData('cgu');
+        if (savedValue) {
+            checkbox.checked = true;
+            scrolledEnough = true;
+            checkbox.disabled = false;
+            scrollIndicator.style.display = 'none';
+        }
+
+        // 🔥 BOUTON QUI BOUGE CONSTAMMENT 🔥
+        startButtonChaos('#validateBtn');
+
+        // Son quand la checkbox est cochée
+        checkbox.addEventListener('change', () => {
+            if (checkbox.checked) {
+                playSound(Math.random() * 2000 + 1000, 0.4);
+                vibrate([60, 30, 60]);
+            }
+        });
+
+        // Validation
+        function validateField() {
+            if (checkbox.checked) {
+                stopButtonChaos();
+                saveData('cgu', true);
+                // 🔥 PAS DE SON lors de la validation des CGU 🔥
+                window.location.href = 'field9-invisible.html';
+            } else {
+                alert('❌ Vous devez accepter les CGU !');
+                playSound(200, 0.5);
+                vibrate([200, 100, 200]);
+            }
+        }
+
+        // Attacher le comportement frustrant au bouton
+        attachFrustratingButton('validateBtn', validateField);
+    </script>
+</body>
+</html>

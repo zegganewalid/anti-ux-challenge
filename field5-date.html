@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Champ 5 - Date de naissance</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .slot-machine {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .slot {
+            width: 100px;
+            height: 150px;
+            border: 5px solid #000;
+            background: #ffff00;
+            overflow: hidden;
+            position: relative;
+            border-radius: 10px;
+        }
+
+        .slot-content {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-size: 3rem;
+            font-weight: bold;
+            transition: transform 0.5s ease-out;
+        }
+
+        .slot-content.spinning {
+            animation: slotSpin 0.1s linear infinite;
+        }
+
+        @keyframes slotSpin {
+            from { transform: translateY(0); }
+            to { transform: translateY(-300px); }
+        }
+
+        .slot-label {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .slot-stop-btn {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: #ff00ff;
+            border: 3px solid #000;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .slot-stop-btn:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <!-- Stats -->
+    <div class="stats-panel">
+        <div>📝 CHAMP: <span id="currentField">5/9</span></div>
+        <div>⏱️ TEMPS: <span id="timer">0s</span></div>
+        <div>😱 STRESS: <span id="stress">😊</span></div>
+    </div>
+
+    <div class="form-container">
+        <h1>📋 FORMULAIRE IMPOSSIBLE</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">55%</div>
+        </div>
+
+        <div class="field-container">
+            <label>🎰 Date de naissance (Machine à sous):</label>
+            <p style="color: #666; margin-bottom: 15px;">Cliquez sur "ARRÊTER" pour stopper chaque roulette</p>
+            
+            <div class="slot-machine">
+                <div>
+                    <div class="slot">
+                        <div class="slot-content spinning" id="daySlot"></div>
+                    </div>
+                    <div class="slot-label">JOUR</div>
+                </div>
+                <div>
+                    <div class="slot">
+                        <div class="slot-content spinning" id="monthSlot"></div>
+                    </div>
+                    <div class="slot-label">MOIS</div>
+                </div>
+                <div>
+                    <div class="slot">
+                        <div class="slot-content spinning" id="yearSlot"></div>
+                    </div>
+                    <div class="slot-label">ANNÉE</div>
+                </div>
+            </div>
+
+            <button type="button" class="slot-stop-btn" id="stopBtn" onclick="stopNextSlot()">
+                🎲 ARRÊTER LA ROULETTE
+            </button>
+
+            <div style="text-align: center; margin: 20px 0; font-size: 1.3rem; font-weight: bold; color: #0080ff;">
+                Date sélectionnée: <span id="dateDisplay">--/--/----</span>
+            </div>
+
+            <button type="button" onclick="resetSlots()" style="padding: 10px 20px; background: #ff9900; color: white; border: 3px solid #000; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 10px 0;">
+                🔄 RECHOISIR LA DATE
+            </button>
+
+            <input type="hidden" id="dateNaissance">
+            <button type="button" class="validate-btn" id="validateBtn" >✅ VALIDER</button>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="field4-emoji.html" class="nav-btn">⬅️ PRÉCÉDENT</a>
+            <button class="nav-btn" onclick="resetForm()">🔄 RECOMMENCER</button>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        updateProgress(5, 9);
+
+        let slotIndex = 0;
+        let slotValues = { day: null, month: null, year: null };
+        const maxDay = 31;
+        const maxMonth = 12;
+        const minYear = 1950;
+        const maxYear = 2024;
+
+        // Générer les contenus des slots
+        function generateSlotContent() {
+            const daySlot = document.getElementById('daySlot');
+            const monthSlot = document.getElementById('monthSlot');
+            const yearSlot = document.getElementById('yearSlot');
+
+            // Jours (1-31) répétés
+            for (let i = 0; i < 10; i++) {
+                for (let d = 1; d <= maxDay; d++) {
+                    const div = document.createElement('div');
+                    div.style.height = '100px';
+                    div.style.lineHeight = '100px';
+                    div.textContent = d;
+                    daySlot.appendChild(div);
+                }
+            }
+
+            // Mois (1-12) répétés
+            for (let i = 0; i < 10; i++) {
+                for (let m = 1; m <= maxMonth; m++) {
+                    const div = document.createElement('div');
+                    div.style.height = '100px';
+                    div.style.lineHeight = '100px';
+                    div.textContent = m;
+                    monthSlot.appendChild(div);
+                }
+            }
+
+            // Années (1950-2024) répétées
+            for (let i = 0; i < 10; i++) {
+                for (let y = minYear; y <= maxYear; y++) {
+                    const div = document.createElement('div');
+                    div.style.height = '100px';
+                    div.style.lineHeight = '100px';
+                    div.textContent = y;
+                    yearSlot.appendChild(div);
+                }
+            }
+        }
+
+        generateSlotContent();
+
+        // Charger la valeur sauvegardée
+        const savedValue = getData('dateNaissance');
+        if (savedValue) {
+            document.getElementById('dateNaissance').value = savedValue;
+            document.getElementById('dateDisplay').textContent = savedValue;
+            const parts = savedValue.split('/');
+            slotValues = { day: parts[0], month: parts[1], year: parts[2] };
+            slotIndex = 3;
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('stopBtn').textContent = '✅ TOUTES LES ROULETTES ARRÊTÉES';
+        }
+
+        // 🔥 BOUTON QUI BOUGE CONSTAMMENT 🔥
+        startButtonChaos('#validateBtn');
+
+        // Arrêter la prochaine roulette
+        function stopNextSlot() {
+            if (slotIndex >= 3) return;
+
+            const slots = [
+                { id: 'daySlot', max: maxDay, key: 'day' },
+                { id: 'monthSlot', max: maxMonth, key: 'month' },
+                { id: 'yearSlot', max: maxYear - minYear + 1, key: 'year' }
+            ];
+
+            const currentSlot = slots[slotIndex];
+            const element = document.getElementById(currentSlot.id);
+            
+            // Arrêter l'animation
+            element.classList.remove('spinning');
+            
+            // Calculer une valeur aléatoire
+            const randomValue = Math.floor(Math.random() * currentSlot.max);
+            let finalValue;
+            
+            if (currentSlot.key === 'year') {
+                finalValue = minYear + randomValue;
+            } else {
+                finalValue = randomValue + 1;
+            }
+            
+            slotValues[currentSlot.key] = finalValue;
+
+            // Positionner le slot sur la valeur
+            const offsetItems = Math.floor(Math.random() * 5) + 3; // Entre 3 et 7 cycles
+            const totalOffset = (offsetItems * currentSlot.max + randomValue) * 100;
+            element.style.transform = `translateY(-${totalOffset}px)`;
+
+            playSound(Math.random() * 2000 + 800, 0.4);
+            vibrate([50, 30]);
+            slotIndex++;
+
+            // Mettre à jour l'affichage
+            updateDateDisplay();
+
+            // Mettre à jour le bouton
+            if (slotIndex < 3) {
+                const labels = ['LE JOUR', 'LE MOIS', 'L\'ANNÉE'];
+                document.getElementById('stopBtn').textContent = `🎲 ARRÊTER ${labels[slotIndex]}`;
+            } else {
+                document.getElementById('stopBtn').disabled = true;
+                document.getElementById('stopBtn').textContent = '✅ TOUTES LES ROULETTES ARRÊTÉES';
+                
+                // Sauvegarder la date
+                const dateString = `${slotValues.day}/${slotValues.month}/${slotValues.year}`;
+                document.getElementById('dateNaissance').value = dateString;
+                playSound(800, 0.5);
+            }
+        }
+
+        // Mettre à jour l'affichage de la date
+        function updateDateDisplay() {
+            const day = slotValues.day || '--';
+            const month = slotValues.month || '--';
+            const year = slotValues.year || '----';
+            document.getElementById('dateDisplay').textContent = `${day}/${month}/${year}`;
+        }
+
+        // Réinitialiser les slots pour rechoisir
+        function resetSlots() {
+            // Réinitialiser l'index et les valeurs
+            slotIndex = 0;
+            slotValues = { day: null, month: null, year: null };
+            
+            // Réactiver le bouton stop et le réinitialiser
+            const stopBtn = document.getElementById('stopBtn');
+            stopBtn.disabled = false;
+            stopBtn.textContent = '🎲 ARRÊTER LE JOUR';
+            
+            // Relancer les animations des slots
+            const slots = ['daySlot', 'monthSlot', 'yearSlot'];
+            slots.forEach(slotId => {
+                const element = document.getElementById(slotId);
+                element.classList.add('spinning');
+                element.style.transform = 'translateY(0)';
+            });
+            
+            // Réinitialiser l'affichage
+            document.getElementById('dateDisplay').textContent = '--/--/----';
+            document.getElementById('dateNaissance').value = '';
+            
+            // Jouer un son de réinitialisation BRUYANT
+            playSound(Math.random() * 1500 + 1000, 0.5);
+            vibrate([80, 40, 80]);
+        }
+
+        // Validation
+        function validateField() {
+            const value = document.getElementById('dateNaissance').value;
+            
+            if (value && slotIndex === 3) {
+                stopButtonChaos();
+                saveData('dateNaissance', value);
+                playSound(800, 0.3);
+                vibrate([100, 50, 100]);
+                window.location.href = 'field6-question.html';
+            } else {
+                alert('❌ Vous devez arrêter les 3 roulettes !');
+                playSound(200, 0.5);
+                vibrate([200, 100, 200]);
+            }
+        }
+
+        // Attacher le comportement frustrant au bouton
+        attachFrustratingButton('validateBtn', validateField);
+    </script>
+</body>
+</html>

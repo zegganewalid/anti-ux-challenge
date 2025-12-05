@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Champ 3 - Téléphone</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body>
+    <!-- Stats -->
+    <div class="stats-panel">
+        <div>📝 CHAMP: <span id="currentField">3/9</span></div>
+        <div>⏱️ TEMPS: <span id="timer">0s</span></div>
+        <div>😱 STRESS: <span id="stress">😊</span></div>
+    </div>
+
+    <div class="form-container">
+        <h1>📋 FORMULAIRE IMPOSSIBLE</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">33%</div>
+        </div>
+
+        <div class="field-container">
+            <label>📞 Téléphone (trouvez votre numéro dans la liste 0000000000-9999999999):</label>
+            <input type="text" id="telephone" list="phoneList" placeholder="Tapez ou cherchez..." maxlength="10">
+            <datalist id="phoneList"></datalist>
+            <small style="color: #666; display: block; margin-top: 10px;">
+                💡 Astuce : Tapez les premiers chiffres pour filtrer...
+            </small>
+            <button type="button" class="validate-btn" id="validateBtn" >✅ VALIDER</button>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="field2-email.html" class="nav-btn">⬅️ PRÉCÉDENT</a>
+            <button class="nav-btn" onclick="resetForm()">🔄 RECOMMENCER</button>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        updateProgress(3, 9);
+
+        // Charger la valeur sauvegardée
+        const savedValue = getData('telephone');
+        if (savedValue) {
+            document.getElementById('telephone').value = savedValue;
+        }
+
+        // 🔥 GÉNÉRER UNE LISTE DE NUMÉROS TOTALEMENT ALÉATOIRES 🔥
+        const datalist = document.getElementById('phoneList');
+        
+        // Générer 10000 numéros de téléphone complètement aléatoires
+        for (let i = 0; i < 10000; i++) {
+            // Générer un numéro aléatoire de 10 chiffres
+            let randomPhone = '';
+            for (let j = 0; j < 10; j++) {
+                randomPhone += Math.floor(Math.random() * 10);
+            }
+            
+            const option = document.createElement('option');
+            option.value = randomPhone;
+            datalist.appendChild(option);
+        }
+
+        // 🔥 BOUTON QUI BOUGE CONSTAMMENT 🔥
+        startButtonChaos('#validateBtn');
+
+        // 🔥 ROTATION 180° PENDANT LA SAISIE (minimum 2 fois) 🔥
+        enableRandomFlipOnInput('#telephone');
+
+        // Sons bruyants sur le champ téléphone
+        const phoneInput = document.getElementById('telephone');
+        
+        phoneInput.addEventListener('input', () => {
+            playSound(Math.random() * 1800 + 600, 0.25);
+        });
+        
+        phoneInput.addEventListener('focus', () => {
+            playSound(2200, 0.4);
+            vibrate([35]);
+        });
+        
+        phoneInput.addEventListener('blur', () => {
+            playSound(1000, 0.3);
+        });
+
+        // Validation
+        function validateField() {
+            const value = document.getElementById('telephone').value.trim();
+            
+            if (value.length === 10 && /^\d{10}$/.test(value)) {
+                stopButtonChaos();
+                saveData('telephone', value);
+                playSound(800, 0.3);
+                vibrate([100, 50, 100]);
+                window.location.href = 'field4-emoji.html';
+            } else {
+                alert('❌ Le numéro doit contenir exactement 10 chiffres !');
+                playSound(200, 0.5);
+                vibrate([200, 100, 200]);
+            }
+        }
+
+        // Attacher le comportement frustrant au bouton
+        attachFrustratingButton('validateBtn', validateField);
+
+        // Validation avec Enter
+        document.getElementById('telephone').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                validateField();
+            }
+        });
+    </script>
+</body>
+</html>

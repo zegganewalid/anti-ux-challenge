@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Champ 2 - Email</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body>
+    <!-- Stats -->
+    <div class="stats-panel">
+        <div>📝 CHAMP: <span id="currentField">2/9</span></div>
+        <div>⏱️ TEMPS: <span id="timer">0s</span></div>
+        <div>😱 STRESS: <span id="stress">😊</span></div>
+    </div>
+
+    <div class="form-container">
+        <h1>📋 FORMULAIRE IMPOSSIBLE</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill">22%</div>
+        </div>
+
+        <div class="field-container">
+            <label>📧 Email:</label>
+            <input type="email" id="email" placeholder="votremail@exemple.com">
+            <button type="button" class="validate-btn" id="validateBtn">✅ VALIDER</button>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="field1-nom.html" class="nav-btn">⬅️ PRÉCÉDENT</a>
+            <button class="nav-btn" onclick="resetForm()">🔄 RECOMMENCER</button>
+        </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script>
+        updateProgress(2, 9);
+
+        // Charger la valeur sauvegardée
+        const savedValue = getData('email');
+        if (savedValue) {
+            document.getElementById('email').value = savedValue;
+        }
+
+        // 🔥 BOUTON QUI BOUGE CONSTAMMENT 🔥
+        startButtonChaos('#validateBtn');
+
+        // 🔥 ROTATION 180° PENDANT LA SAISIE (minimum 2 fois) 🔥
+        enableRandomFlipOnInput('#email');
+
+        // Sons bruyants sur le champ email
+        const emailInput = document.getElementById('email');
+        
+        emailInput.addEventListener('input', () => {
+            playSound(Math.random() * 1500 + 700, 0.2);
+        });
+        
+        emailInput.addEventListener('focus', () => {
+            playSound(2000, 0.4);
+            vibrate([40]);
+        });
+        
+        emailInput.addEventListener('blur', () => {
+            playSound(1200, 0.3);
+        });
+
+        // Validation
+        function validateField() {
+            const value = document.getElementById('email').value.trim();
+            
+            if (value.includes('@') && value.includes('.')) {
+                stopButtonChaos();
+                saveData('email', value);
+                playSound(800, 0.3);
+                vibrate([100, 50, 100]);
+                window.location.href = 'field3-telephone.html';
+            } else {
+                alert('❌ Email invalide !');
+                playSound(200, 0.5);
+                vibrate([200, 100, 200]);
+            }
+        }
+
+        // Attacher le comportement frustrant au bouton
+        attachFrustratingButton('validateBtn', validateField);
+
+        // Validation avec Enter
+        document.getElementById('email').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                validateField();
+            }
+        });
+    </script>
+</body>
+</html>
